@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PKGZonePS4 by daniel</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2ff;--card:#fff;--text:#0b1437;--soft:#52608c;--line:#cbd5f5;--blue:#1f4fe0;--glow:#1f4fe033}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#060b22;--card:#0f1842;--text:#eef2ff;--soft:#9aa8d8;--line:#25336e;--blue:#3d6bff;--glow:#3d6bff66}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Nunito Sans',system-ui,sans-serif;line-height:1.5;min-height:100vh}
+h1,h2,h3,.brand{font-family:'Chakra Petch',system-ui,sans-serif;line-height:1.15}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}
+header{background:linear-gradient(120deg,#07103a,#1b3fb8 60%,#1692d8);color:#fff;padding:28px 0 46px;clip-path:polygon(0 0,100% 0,100% 85%,0 100%)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg{width:62px;height:62px;filter:drop-shadow(0 0 10px #5ee7ff)}
+.brand{font-size:clamp(1.6rem,6vw,2.6rem)}
+.brand small{display:block;font-size:.95rem;color:#bfeaff}
+.top button{margin-left:auto}
+header p{margin-top:18px;max-width:52ch}
+button,.btn,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 14px;background:var(--card);color:var(--text)}
+button,.btn{cursor:pointer;font-weight:700;text-decoration:none;text-align:center}
+.main{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid #5ee7ff;outline-offset:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.tools input{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px}
+.chips button{white-space:nowrap;border-radius:99px}
+.chips .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#count{color:var(--soft);margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 30px var(--glow)}
+.cover{height:130px;display:grid;place-items:center;font:700 2.8rem 'Chakra Petch',sans-serif;color:#fff;cursor:pointer;background-size:cover;background-position:center}
+.info{padding:14px;flex:1}
+.info span{color:var(--soft);font-size:.9rem}
+.row{display:flex;gap:8px;padding:0 14px 14px}
+.row .btn{flex:1}
+.fav.on{color:#ffb800}
+.off{color:var(--soft);cursor:not-allowed;border-style:dashed}
+[hidden]{display:none!important}
+dialog{margin:auto;width:min(92vw,440px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);padding:22px}
+dialog::backdrop{background:#02061acc}
+dialog input,dialog select{width:100%;margin-top:10px}
+dialog .row{padding:16px 0 0;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.3s}
+#toast.show{opacity:1}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" aria-label="Logo PKGZone">
+        <path d="M32 4 58 18v28L32 60 6 46V18z"/>
+        <path d="M6 18l26 14 26-14" stroke="#5ee7ff"/>
+        <path d="M32 34v18m-8-8 8 8 8-8" stroke="#5ee7ff"/>
+      </svg>
+      <h1 class="brand">PKGZonePS4<small>by daniel</small></h1>
+      <button id="addBtn">+ Adicionar PKG</button>
+    </div>
+    <p>Sua biblioteca de homebrew para PS4: busque, salve seus favoritos e baixe.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar PKG…" aria-label="Buscar">
+    <select id="sort" aria-label="Ordenar">
+      <option value="new">Mais recentes</option>
+      <option value="name">Nome A-Z</option>
+      <option value="size">Mais leves</option>
+    </select>
+  </div>
+  <nav class="chips" id="chips"></nav>
+  <p id="count"></p>
+  <section class="grid" id="grid"></section>
+</main>
+
+<footer>PKGZonePS4 by daniel. Somente homebrew e conteúdo próprio ou autorizado.</footer>
+
+<dialog id="info">
+  <h2 id="iName"></h2>
+  <p id="iMeta"></p>
+  <p id="iDesc"></p>
+  <div class="row">
+    <a class="btn main" id="iDown" target="_blank" rel="noopener">Baixar</a>
+    <button id="iCopy">Copiar link</button>
+    <button id="iDel">Excluir</button>
+    <button onclick="info.close()">Fechar</button>
+  </div>
+</dialog>
+
+<dialog id="add">
+  <form id="form" method="dialog">
+    <h2>Adicionar PKG</h2>
+    <input name="name" placeholder="Nome" required maxlength="50">
+    <select name="cat"></select>
+    <input name="ver" placeholder="Versão (ex. 1.00)">
+    <input name="mb" type="number" min="1" placeholder="Tamanho em MB" required>
+    <input name="url" type="url" placeholder="Link (vazio se ainda não estiver disponível)">
+    <input name="img" type="url" placeholder="Imagem de capa (opcional)">
+    <input name="desc" placeholder="Descrição curta">
+    <div class="row">
+      <button class="main">Salvar PKG</button>
+      <button type="button" onclick="add.close()">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+// EDITE AQUI a sua lista (são exemplos: coloque seus dados e links)
+const PKGS = [
+ {name:"Gerenciador de Arquivos",cat:"Utilitários",ver:"1.00",mb:45,url:"",desc:"Exemplo: explore as pastas do console."},
+ {name:"Emulador Retrô",cat:"Emuladores",ver:"2.10",mb:320,url:"",desc:"Exemplo: emulador homebrew."},
+ {name:"Loja Homebrew",cat:"Apps",ver:"1.50",mb:80,url:"",desc:"Exemplo: catálogo de apps caseiros."},
+ {name:"Snake Daniel",cat:"Jogos",ver:"1.00",mb:25,url:"",desc:"Exemplo: jogo caseiro."},
+ {name:"Player de Mídia",cat:"Apps",ver:"3.00",mb:150,url:"",desc:"Exemplo: vídeos e música."},
+ {name:"Tema Azul Neon",cat:"Temas",ver:"1.00",mb:12,url:"",desc:"Exemplo: tema personalizado."}
+];
+const CATS = ["Apps","Jogos","Emuladores","Utilitários","Temas"];
+
+const $ = id => document.getElementById(id);
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || [] } catch { return [] } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+let mine = load("pkg-mine"), favs = load("pkg-favs"), cat = "Todos", current;
+const all = () => [...PKGS, ...mine];
+const safe = u => /^https?:\/\//i.test(u || "");
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text) e.textContent = text;
+  return e;
+}
+function toast(t){
+  $("toast").textContent = t;
+  $("toast").classList.add("show");
+  setTimeout(() => $("toast").classList.remove("show"), 1800);
+}
+function download(a, p){
+  const ok = safe(p.url);
+  a.textContent = ok ? "Baixar" : "Ainda não disponível";
+  a.classList.toggle("main", ok);
+  a.classList.toggle("off", !ok);
+  if(ok) a.href = p.url; else a.removeAttribute("href");
+  a.onclick = () => toast(ok ? "Abrindo download…" : "Este PKG ainda não está disponível");
+}
+
+function render(){
+  const q = $("q").value.toLowerCase(), s = $("sort").value;
+  let list = all().filter(p =>
+    p.name.toLowerCase().includes(q) &&
+    (cat === "Todos" || (cat === "Favoritos" ? favs.includes(p.name) : p.cat === cat)));
+  if(s === "name") list.sort((a,b) => a.name.localeCompare(b.name));
+  else if(s === "size") list.sort((a,b) => a.mb - b.mb);
+  else list.reverse();
+
+  $("chips").replaceChildren(...["Todos",...CATS,"Favoritos"].map(c => {
+    const b = el("button", c === cat ? "on" : "", c);
+    b.onclick = () => { cat = c; render() };
+    return b;
+  }));
+  $("count").textContent = list.length ? list.length + " PKG" : "Nenhum PKG aqui. Mude o filtro ou adicione um.";
+
+  $("grid").replaceChildren(...list.map(p => {
+    const card = el("article","card");
+    const cover = el("div","cover", safe(p.img) ? "" : p.name.slice(0,2).toUpperCase());
+    const hue = 200 + (p.name.length * 17) % 80;
+    cover.style.background = `linear-gradient(135deg,hsl(${hue} 80% 25%),hsl(${hue+25} 85% 52%))`;
+    if(safe(p.img)) cover.style.backgroundImage = `url("${encodeURI(p.img)}")`;
+    cover.onclick = () => open_(p);
+
+    const inf = el("div","info");
+    inf.append(el("h3","",p.name), el("span","",`${p.cat}, v${p.ver || "1.00"}, ${p.mb} MB`));
+
+    const row = el("div","row");
+    const down = el("a","btn"); download(down,p);
+    const more = el("button","","Info"); more.onclick = () => open_(p);
+    const on = favs.includes(p.name);
+    const fav = el("button","fav" + (on ? " on" : ""), on ? "★" : "☆");
+    fav.setAttribute("aria-label","Favorito");
+    fav.onclick = () => {
+      favs = on ? favs.filter(n => n !== p.name) : [...favs, p.name];
+      save("pkg-favs", favs); render();
+    };
+    row.append(down, more, fav);
+    card.append(cover, inf, row);
+    return card;
+  }));
+}
+
+function open_(p){
+  current = p;
+  $("iName").textContent = p.name;
+  $("iMeta").textContent = `${p.cat}, versão ${p.ver || "1.00"}, ${p.mb} MB`;
+  $("iDesc").textContent = p.desc || "Sem descrição.";
+  download($("iDown"), p);
+  $("iDel").hidden = !mine.includes(p);
+  $("iCopy").hidden = !safe(p.url);
+  $("info").showModal();
+}
+$("iCopy").onclick = () => {
+  navigator.clipboard.writeText(current.url).then(() => alert("Link copiado"), () => prompt("Copie o link:", current.url));
+};
+$("iDel").onclick = () => {
+  mine = mine.filter(p => p !== current);
+  save("pkg-mine", mine); $("info").close(); render();
+};
+
+$("form").cat.append(...CATS.map(c => el("option","",c)));
+$("addBtn").onclick = () => $("add").showModal();
+$("form").onsubmit = e => {
+  const p = Object.fromEntries(new FormData(e.target));
+  p.mb = Number(p.mb);
+  mine.push(p); save("pkg-mine", mine);
+  e.target.reset(); render(); toast("PKG salvo");
+};
+$("q").oninput = render;
+$("sort").onchange = render;
+render();
+</script>
+</body>
+</html>
